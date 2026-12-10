@@ -15,6 +15,8 @@ Images: `ghcr.io/imgkl/glance:<version>` (published by CI on tag push).
   can use the new template without rebuilding.
 - Sort Tailscale devices by most recently seen first, putting online devices
   above offline devices and the longest-unseen devices last.
+- Expanded Tailscale device rows show only the Tailscale IP and, for offline
+  devices, the last-seen time. The status dot remains in the main row.
 
 ## v2026.12.1 — 2026-12-10
 

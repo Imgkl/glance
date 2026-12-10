@@ -54,10 +54,10 @@
             <svg class="tailscale-device-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m4 2 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <dl class="tailscale-device-details">
-            <dt>Status</dt><dd>{{ if $online }}Online{{ else if $lastSeen.IsZero }}Offline{{ else }}Offline · Last seen {{ $lastSeen.In now.Location | formatTime "Jan 2 3:04pm" }}{{ end }}</dd>
-            {{ with .String "os" }}<dt>OS</dt><dd>{{ . }}</dd>{{ end }}
-            {{ with .String "user" }}<dt>User</dt><dd>{{ . }}</dd>{{ end }}
-            {{ with .String "addresses.0" }}<dt>Tailscale IP</dt><dd>{{ . }}</dd>{{ end }}
+            <dt>Tailscale IP</dt><dd>{{ with .String "addresses.0" }}{{ . }}{{ else }}Unavailable{{ end }}</dd>
+            {{ if and (not $online) (not $lastSeen.IsZero) }}
+            <dt>Last seen</dt><dd>{{ $lastSeen.In now.Location | formatTime "Jan 2 3:04pm" }}</dd>
+            {{ end }}
           </dl>
         </details>
       </li>
