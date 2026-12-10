@@ -36,14 +36,15 @@
 
     </style>
     {{ with .Options.StringOr "exit-node-name" "" }}<tailscale-exit-node data-device="{{ . }}"></tailscale-exit-node>{{ end }}
-    {{ $devices := .JSON.Array "devices" }}
+    {{ $devices := sortByTime "lastSeen" "rfc3339" "desc" (.JSON.Array "devices") }}
     {{ if not $devices }}
     <p class="color-subdue">No devices returned by Tailscale.</p>
     {{ else }}
     <ul class="tailscale-devices" aria-label="Tailnet devices">
+    {{ $onlineSince := offsetNow "-10s" }}
     {{ range $devices }}
       {{ $lastSeen := .String "lastSeen" | parseTime "rfc3339" }}
-      {{ $online := $lastSeen.After (offsetNow "-10s") }}
+      {{ $online := $lastSeen.After $onlineSince }}
       <li class="tailscale-device" data-key="{{ .String "id" }}">
         <details>
           <summary class="tailscale-device-summary">

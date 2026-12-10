@@ -13,6 +13,8 @@ Images: `ghcr.io/imgkl/glance:<version>` (published by CI on tag push).
 - The compact Tailscale example now expands device details in place when a row
   is selected, instead of showing details only on hover. The existing image
   can use the new template without rebuilding.
+- Sort Tailscale devices by most recently seen first, putting online devices
+  above offline devices and the longest-unseen devices last.
 
 ## v2026.12.1 — 2026-12-10
 
