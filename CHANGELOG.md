@@ -7,6 +7,13 @@ from the fork's own changes.
 
 Images: `ghcr.io/imgkl/glance:<version>` (published by CI on tag push).
 
+## Unreleased
+
+### Fork
+- The compact Tailscale example now expands device details in place when a row
+  is selected, instead of showing details only on hover. The existing image
+  can use the new template without rebuilding.
+
 ## v2026.12.1 — 2026-12-10
 
 ### Fork

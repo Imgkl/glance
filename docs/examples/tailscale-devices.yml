@@ -11,28 +11,29 @@
   template: |
     <style>
     .tailscale-devices { list-style: none; margin: 0; padding: 0; }
-    .tailscale-device {
-      position: relative; display: grid; grid-template-columns: .7rem minmax(0, 1fr) auto;
+    .tailscale-device-summary {
+      display: grid; grid-template-columns: .7rem minmax(0, 1fr) auto .9rem; list-style: none;
       gap: .7rem; align-items: center; min-height: 3rem; padding: .3rem .4rem;
-      border-radius: var(--border-radius);
+      border-radius: var(--border-radius); cursor: pointer;
     }
-    .tailscale-device:is(:hover, :focus-visible) { background: var(--color-widget-background-highlight); }
-    .tailscale-device:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+    .tailscale-device-summary::-webkit-details-marker { display: none; }
+    .tailscale-device-summary:is(:hover, :focus-visible) { background: var(--color-widget-background-highlight); }
+    .tailscale-device-summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+    @media (pointer: coarse) { .tailscale-device-summary { min-height: 4.4rem; } }
     .tailscale-device-name { font-size: var(--font-size-h5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tailscale-device-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--color-positive); }
     .tailscale-device-dot.offline { background: none; border: 1px solid var(--color-text-subdue); }
     .tailscale-device-update { color: var(--color-text-subdue); font-size: .8em; white-space: nowrap; }
+    .tailscale-device-chevron { grid-column: 4; width: .9rem; height: .9rem; color: var(--color-text-subdue); }
+    .tailscale-device > details[open] .tailscale-device-chevron { transform: rotate(90deg); }
     .tailscale-device-details {
-      position: absolute; inset-inline: 0; top: 100%; z-index: 2; visibility: hidden;
-      margin: 0; padding: .7rem .8rem; display: grid;
+      margin: 0; padding: .4rem .4rem .7rem 1.8rem; display: grid;
       grid-template-columns: auto minmax(0, 1fr); gap: .2rem .8rem;
-      font-size: .85em; background: var(--color-widget-background);
-      border: 1px solid var(--color-widget-content-border); border-radius: var(--border-radius);
-      overflow-wrap: anywhere;
+      font-size: .85em; overflow-wrap: anywhere;
     }
     .tailscale-device-details dt { color: var(--color-text-subdue); }
     .tailscale-device-details dd { margin: 0; color: var(--color-text-base); }
-    .tailscale-device:is(:hover, :focus-visible) > .tailscale-device-details { visibility: visible; }
+
     </style>
     {{ with .Options.StringOr "exit-node-name" "" }}<tailscale-exit-node data-device="{{ . }}"></tailscale-exit-node>{{ end }}
     {{ $devices := .JSON.Array "devices" }}
@@ -40,19 +41,24 @@
     <p class="color-subdue">No devices returned by Tailscale.</p>
     {{ else }}
     <ul class="tailscale-devices" aria-label="Tailnet devices">
-    {{ range $i, $device := $devices }}
+    {{ range $devices }}
       {{ $lastSeen := .String "lastSeen" | parseTime "rfc3339" }}
       {{ $online := $lastSeen.After (offsetNow "-10s") }}
-      <li class="tailscale-device" data-key="{{ .String "id" }}" tabindex="0" aria-describedby="tailscale-device-{{ .String "id" }}-{{ $i }}">
-        <span class="tailscale-device-dot{{ if not $online }} offline{{ end }}" aria-hidden="true"></span>
-        <span class="tailscale-device-name">{{ findMatch "^([^.]+)" (.String "name") }}</span>
-        {{ if .Bool "updateAvailable" }}<span class="tailscale-device-update">Update available</span>{{ end }}
-        <dl class="tailscale-device-details" role="tooltip" id="tailscale-device-{{ .String "id" }}-{{ $i }}">
-          <dt>Status</dt><dd>{{ if $online }}Online{{ else if $lastSeen.IsZero }}Offline{{ else }}Offline · Last seen {{ $lastSeen.In now.Location | formatTime "Jan 2 3:04pm" }}{{ end }}</dd>
-          {{ with .String "os" }}<dt>OS</dt><dd>{{ . }}</dd>{{ end }}
-          {{ with .String "user" }}<dt>User</dt><dd>{{ . }}</dd>{{ end }}
-          {{ with .String "addresses.0" }}<dt>Tailscale IP</dt><dd>{{ . }}</dd>{{ end }}
-        </dl>
+      <li class="tailscale-device" data-key="{{ .String "id" }}">
+        <details>
+          <summary class="tailscale-device-summary">
+            <span class="tailscale-device-dot{{ if not $online }} offline{{ end }}" role="img" aria-label="{{ if $online }}Online{{ else }}Offline{{ end }}"></span>
+            <span class="tailscale-device-name">{{ findMatch "^([^.]+)" (.String "name") }}</span>
+            {{ if .Bool "updateAvailable" }}<span class="tailscale-device-update">Update available</span>{{ end }}
+            <svg class="tailscale-device-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m4 2 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <dl class="tailscale-device-details">
+            <dt>Status</dt><dd>{{ if $online }}Online{{ else if $lastSeen.IsZero }}Offline{{ else }}Offline · Last seen {{ $lastSeen.In now.Location | formatTime "Jan 2 3:04pm" }}{{ end }}</dd>
+            {{ with .String "os" }}<dt>OS</dt><dd>{{ . }}</dd>{{ end }}
+            {{ with .String "user" }}<dt>User</dt><dd>{{ . }}</dd>{{ end }}
+            {{ with .String "addresses.0" }}<dt>Tailscale IP</dt><dd>{{ . }}</dd>{{ end }}
+          </dl>
+        </details>
       </li>
     {{ end }}
     </ul>
