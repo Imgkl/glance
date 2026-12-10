@@ -29,11 +29,12 @@ const (
 
 type config struct {
 	Server struct {
-		Host       string `yaml:"host"`
-		Port       uint16 `yaml:"port"`
-		Proxied    bool   `yaml:"proxied"`
-		AssetsPath string `yaml:"assets-path"`
-		BaseURL    string `yaml:"base-url"`
+		Host              string          `yaml:"host"`
+		Port              uint16          `yaml:"port"`
+		Proxied           bool            `yaml:"proxied"`
+		AssetsPath        string          `yaml:"assets-path"`
+		BaseURL           string          `yaml:"base-url"`
+		TailscaleExitNode *exitNodeConfig `yaml:"tailscale-exit-node"`
 	} `yaml:"server"`
 
 	Auth struct {
@@ -106,6 +107,11 @@ func newConfigFromYAML(contents []byte) (*config, error) {
 
 	if err = isConfigStateValid(config); err != nil {
 		return nil, err
+	}
+	if c := config.Server.TailscaleExitNode; c != nil {
+		if err := c.validate(); err != nil {
+			return nil, fmt.Errorf("server.tailscale-exit-node: %w", err)
+		}
 	}
 
 	for p := range config.Pages {

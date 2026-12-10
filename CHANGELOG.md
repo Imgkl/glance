@@ -7,6 +7,13 @@ from the fork's own changes.
 
 Images: `ghcr.io/imgkl/glance:<version>` (published by CI on tag push).
 
+## v2026.12.0 — 2026-12-10
+
+### Fork
+- Added an opt-in exit-node switch for the local Tailscale Docker container.
+  It preserves subnet routes and shows Tailscale approval separately from local
+  advertisement. See [setup and trust boundaries](docs/tailscale-exit-node.md).
+
 ## v2026.11.2 — 2026-11-17
 
 ### Fork

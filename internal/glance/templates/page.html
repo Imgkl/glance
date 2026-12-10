@@ -4,6 +4,9 @@
 
 {{ define "document-head-after" }}
 <script type="module" src='{{ .App.StaticAssetPath "js/page.js" }}'></script>
+{{ if .App.Config.Server.TailscaleExitNode }}
+<script type="module" src='{{ .App.StaticAssetPath "js/tailscale-exit-node.js" }}'></script>
+{{ end }}
 {{ end }}
 
 {{ define "navigation-links" }}

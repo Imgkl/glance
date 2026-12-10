@@ -467,6 +467,7 @@ func (a *application) server() (func() error, func() error) {
 
 	mux.HandleFunc("GET /api/widgets/{widget}/refresh", a.handleWidgetRefreshRequest)
 	mux.HandleFunc("/api/widgets/{widget}/{path...}", a.handleWidgetRequest)
+	a.registerExitNode(mux)
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
