@@ -42,7 +42,25 @@ class TailscaleExitNode extends HTMLElement {
             this.#approvalLink.rel = 'noopener noreferrer';
             this.#approvalLink.textContent = 'Approve in Tailscale';
             this.#approvalLink.hidden = true;
-            root.append(style, this.#button, this.#status, this.#approvalLink);
+            const label = this.dataset.device;
+            if (label) {
+                this.#button.textContent = '';
+                this.#button.setAttribute('aria-label', 'Exit node');
+                const row = document.createElement('div');
+                row.className = 'exit-node-row';
+                const copy = document.createElement('div');
+                copy.className = 'exit-node-copy';
+                const title = document.createElement('strong');
+                title.textContent = 'Exit node';
+                const meta = document.createElement('div');
+                meta.className = 'exit-node-meta';
+                meta.append(`${label} · `, this.#status);
+                copy.append(title, meta);
+                row.append(copy, this.#button);
+                root.append(style, row, this.#approvalLink);
+            } else {
+                root.append(style, this.#button, this.#status, this.#approvalLink);
+            }
         }
         clearInterval(this.#timer);
         this.#timer = setInterval(() => {
@@ -62,6 +80,7 @@ class TailscaleExitNode extends HTMLElement {
         // Keep the control focusable during network work.
         if (writing) {
             this.#button.setAttribute('aria-disabled', 'true');
+            this.#status.classList.remove('exit-node-available');
             this.#status.textContent = 'Saving…';
         }
         try {
@@ -76,10 +95,12 @@ class TailscaleExitNode extends HTMLElement {
             }
             this.#advertised = result.advertised;
             this.#button.setAttribute('aria-checked', String(result.advertised));
+            this.#status.classList.toggle('exit-node-available', result.status === 'available');
             if (this.#status.textContent !== statusLabels[result.status]) this.#status.textContent = statusLabels[result.status];
             this.#approvalLink.hidden = result.status !== 'awaiting-approval';
         } catch (error) {
             this.#advertised = null;
+            this.#status.classList.remove('exit-node-available');
             this.#status.textContent = error instanceof TypeError ? 'Exit node unavailable' : error.message;
             this.#approvalLink.hidden = true;
         } finally {

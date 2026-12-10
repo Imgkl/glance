@@ -7,6 +7,13 @@ from the fork's own changes.
 
 Images: `ghcr.io/imgkl/glance:<version>` (published by CI on tag push).
 
+## v2026.12.1 — 2026-12-10
+
+### Fork
+- Added a compact [Tailscale widget layout](docs/examples/tailscale-devices.yml)
+  with a top-row exit-node switch and a single-line device list. Device details
+  remain on hover or keyboard focus. No changes to routing or control permissions.
+
 ## v2026.12.0 — 2026-12-10
 
 ### Fork
